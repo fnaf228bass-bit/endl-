@@ -1,0 +1,1685 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENDL — Империя трёх лун</title>
+
+<style>
+:root {
+  --bg: #080616;
+  --panel: #15102b;
+  --purple: #9b6cff;
+  --blue: #59caff;
+  --text: #eeeaff;
+  --muted: #aaa1c9;
+  --border: rgba(173, 139, 255, .25);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+button { font: inherit; cursor: pointer; }
+
+#stars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 18px 5%;
+  background: rgba(8, 6, 22, .9);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: var(--blue);
+  text-shadow: 0 0 15px var(--purple);
+}
+
+.logo small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+nav button, .action {
+  border: 1px solid var(--border);
+  background: #17112d;
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  transition: .2s;
+}
+
+nav button:hover, .action:hover {
+  background: #39245f;
+  border-color: var(--blue);
+  transform: translateY(-2px);
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 35px 20px 80px;
+}
+
+section { margin-bottom: 55px; }
+
+.hero {
+  min-height: 330px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(112, 65, 190, .25), transparent 65%);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 15px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 8vw, 76px);
+  margin: 0;
+  color: white;
+  text-shadow: 0 0 25px var(--purple);
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 17px;
+  max-width: 600px;
+  line-height: 1.7;
+  margin: 20px auto;
+}
+
+h2 {
+  color: var(--blue);
+  letter-spacing: 2px;
+  font-size: 25px;
+}
+
+.subtitle {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.panel {
+  background: rgba(21, 16, 43, .9);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 0 25px rgba(80, 50, 150, .1);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.stat {
+  background: rgba(130, 94, 210, .1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 17px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 27px;
+  color: var(--blue);
+  margin-bottom: 7px;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.map {
+  min-height: 390px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(120, 65, 190, .23), transparent 35%),
+    radial-gradient(ellipse at 80% 70%, rgba(35, 120, 200, .2), transparent 35%),
+    #090719;
+  padding: 35px 15px;
+}
+
+.map:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .3;
+  background-image: radial-gradient(white 1px, transparent 1px);
+  background-size: 37px 37px;
+  pointer-events: none;
+}
+
+.galaxies {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 28px 12px;
+}
+
+.galaxy {
+  min-height: 100px;
+  border: 1px solid rgba(150, 120, 255, .3);
+  background: rgba(65, 43, 120, .18);
+  border-radius: 50%;
+  color: white;
+  transition: .25s;
+}
+
+.galaxy:hover {
+  background: rgba(120, 75, 210, .35);
+  transform: scale(1.06);
+  box-shadow: 0 0 25px var(--purple);
+}
+
+.galaxy .symbol {
+  display: block;
+  font-size: 29px;
+  margin-bottom: 7px;
+  color: var(--blue);
+}
+
+.galaxy small { color: var(--muted); }
+
+.galaxy.selected {
+  border: 2px solid var(--blue);
+  box-shadow: 0 0 25px var(--blue);
+}
+
+.details { margin-top: 20px; display: none; }
+.details.active { display: block; }
+
+.planets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.planet {
+  min-height: 110px;
+  background: #100c25;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  color: var(--text);
+  padding: 12px;
+  transition: .2s;
+}
+
+.planet:hover, .planet.selected {
+  border-color: var(--blue);
+  box-shadow: 0 0 17px rgba(89, 202, 255, .3);
+  transform: translateY(-3px);
+}
+
+.planet .orb {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+
+.city-archive { display: none; margin-top: 20px; }
+.city-archive.active { display: block; }
+
+.city-search {
+  width: 100%;
+  padding: 13px;
+  background: #0b081b;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: white;
+  margin: 12px 0;
+}
+
+.cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 9px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.city {
+  background: #100c25;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--text);
+  text-align: left;
+}
+
+.city:hover {
+  border-color: var(--blue);
+  background: #211642;
+}
+
+.city.special {
+  border-color: #e4b8ff;
+  color: #e4b8ff;
+  background: rgba(135, 70, 180, .2);
+}
+
+.city-info {
+  margin-top: 15px;
+  padding: 17px;
+  border-radius: 12px;
+  background: #0b081b;
+  border: 1px solid var(--border);
+  display: none;
+}
+
+.city-info.active { display: block; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.content-card {
+  background: rgba(21, 16, 43, .9);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 16px;
+  transition: .2s;
+}
+
+.content-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--blue);
+}
+
+.content-card .emoji { font-size: 35px; }
+.content-card h3 { color: var(--blue); }
+
+.content-card p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.editor {
+  width: 100%;
+  min-height: 130px;
+  background: #0b081b;
+  color: white;
+  border: 1px solid var(--border);
+  padding: 15px;
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.hidden { display: none !important; }
+
+/* ПОДВАЛ И АВТОР */
+
+.creator-footer {
+  text-align: center;
+  padding: 55px 20px;
+  background:
+    radial-gradient(ellipse at center, rgba(112, 65, 190, .2), transparent 70%),
+    #080616;
+  border-top: 1px solid rgba(155, 108, 255, .4);
+}
+
+.creator-footer h2 {
+  font-size: 35px;
+  letter-spacing: 7px;
+  color: #59caff;
+  text-shadow: 0 0 20px #9b6cff;
+}
+
+.creator-box {
+  max-width: 500px;
+  margin: 30px auto;
+  padding: 25px;
+  background: rgba(21, 16, 43, .9);
+  border: 1px solid rgba(173, 139, 255, .35);
+  border-radius: 18px;
+  box-shadow: 0 0 25px rgba(100, 70, 200, .15);
+}
+
+.creator-symbol {
+  font-size: 42px;
+  color: #59caff;
+}
+
+.creator-box h3, .links-title { color: #9b6cff; }
+
+.author-name {
+  color: #59caff;
+  font-size: 22px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.creator-box p { color: #aaa1c9; }
+
+.creator-footer a {
+  color: #59caff;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.creator-footer a:hover {
+  color: white;
+  text-shadow: 0 0 12px #59caff;
+}
+
+.social-links {
+  max-width: 500px;
+  margin: 20px auto;
+  display: grid;
+  gap: 12px;
+}
+
+.social-links a {
+  display: block;
+  padding: 15px;
+  border: 1px solid rgba(173, 139, 255, .3);
+  background: rgba(21, 16, 43, .9);
+  border-radius: 12px;
+  transition: .25s;
+}
+
+.social-links a:hover {
+  transform: translateY(-3px);
+  border-color: #59caff;
+  background: #211642;
+  box-shadow: 0 0 18px rgba(89, 202, 255, .2);
+}
+
+.copyright {
+  margin-top: 35px;
+  color: #77708f;
+  font-size: 13px;
+}
+
+
+/* ФОНОВАЯ МУЗЫКА И ИНТЕРАКТИВНАЯ НОВЕЛЛА */
+.music-note { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.novel-overlay {
+  position: fixed; inset: 0; z-index: 100; display: none;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(4, 3, 14, .88); backdrop-filter: blur(10px);
+}
+.novel-overlay.active { display: flex; }
+.novel-window {
+  width: min(760px, 100%); max-height: min(90vh, 850px); overflow-y: auto;
+  background: linear-gradient(145deg, rgba(28, 19, 57, .98), rgba(8, 9, 30, .98));
+  border: 1px solid rgba(89, 202, 255, .45); border-radius: 20px;
+  box-shadow: 0 0 45px rgba(110, 75, 210, .28); padding: 22px;
+}
+.novel-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.novel-top h2 { margin: 0; }
+.novel-close { border:1px solid var(--border); background:#17112d; color:white; border-radius:10px; padding:8px 12px; }
+.novel-art {
+  min-height: 155px; margin: 18px 0; border-radius: 14px; display:flex;
+  align-items:center; justify-content:center; text-align:center; padding:20px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(113, 76, 190, .45), transparent 68%),
+              linear-gradient(120deg, #11102c, #17113a 55%, #091b36);
+  border:1px solid rgba(173,139,255,.2); font-size: clamp(38px, 9vw, 65px);
+}
+.novel-dialogue { color:var(--text); line-height:1.8; white-space:pre-line; font-size:16px; }
+.novel-speaker { color:var(--blue); font-weight:bold; margin-bottom:8px; }
+.novel-choices { display:grid; gap:10px; margin-top:20px; }
+.novel-choice { width:100%; text-align:left; border:1px solid var(--border); background:#17112d; color:var(--text); padding:13px 15px; border-radius:12px; }
+.novel-choice:hover { border-color:var(--blue); background:#29204a; }
+.novel-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.novel-foot button { border:1px solid var(--border); background:transparent; color:var(--muted); padding:9px 12px; border-radius:10px; }
+@media(max-width:600px) { .novel-window { padding:16px; } .music-note { display:none; } }
+
+@media(max-width: 600px) {
+  header { justify-content: center; }
+  nav { justify-content: center; }
+  .map { padding: 20px 10px; }
+  .galaxies { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ===== ENDL: IMMERSIVE 3D UNIVERSE UPGRADE ===== */
+:root { --portal-glow:#a45cff; --cyan-glow:#58dfff; }
+body { background: radial-gradient(ellipse at 50% 12%, #211044 0%, #080616 48%, #03020b 100%); }
+#stars { z-index:0; opacity:.8; }
+header, main, .creator-footer { position:relative; z-index:1; }
+.hero { position:relative; overflow:hidden; min-height:560px; isolation:isolate; border:1px solid rgba(155,108,255,.22); border-radius:24px; box-shadow:inset 0 0 100px #5b2ca522,0 0 55px #4e24a522; }
+.hero::before { content:""; position:absolute; inset:-30%; z-index:-2; background:conic-gradient(from 0deg,transparent,#6328a533,transparent,#36bde522,transparent); animation:endlNebula 24s linear infinite; }
+.hero::after { content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at 50% 48%,transparent 5%,#08061655 65%,#080616 100%); pointer-events:none; }
+@keyframes endlNebula { to { transform:rotate(360deg) scale(1.2); } }
+.hero-content { position:relative; z-index:2; text-shadow:0 2px 18px #05020c; }
+#hero3d { position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:.95; }
+.hero h1 { letter-spacing:clamp(8px,2vw,22px); text-shadow:0 0 18px #b58aff,0 0 55px #803dff,0 0 110px #5420b9; }
+.hero .action { background:linear-gradient(110deg,#3b176cdd,#153a58dd); box-shadow:0 0 28px #8e4cff55; }
+.portal-caption { color:#bda9e8; font-size:10px; letter-spacing:5px; margin-top:12px; }
+.atlas-3d-wrap { position:relative; margin:18px 0 22px; min-height:390px; border:1px solid rgba(130,100,255,.35); border-radius:20px; overflow:hidden; background:radial-gradient(ellipse at 50% 50%,#26124b 0%,#0a0920 48%,#03030c 100%); box-shadow:inset 0 0 65px #713cff22,0 0 35px #5831a522; }
+#atlas3d { display:block; width:100%; height:390px; }
+.atlas-hud { position:absolute; left:16px; top:14px; z-index:2; pointer-events:none; color:#c8b7ef; font-size:10px; letter-spacing:3px; line-height:1.8; text-shadow:0 0 10px #000; }
+.atlas-hint { position:absolute; right:16px; bottom:14px; z-index:2; color:#a99acb; font-size:11px; letter-spacing:1px; pointer-events:none; text-align:right; }
+.atlas-focus { position:absolute; left:50%; bottom:13px; transform:translateX(-50%); z-index:2; color:#e7d9ff; background:#140d2dcc; border:1px solid #9b6cff66; border-radius:30px; padding:8px 14px; font-size:11px; letter-spacing:2px; pointer-events:none; }
+.portal-flash { position:fixed; inset:0; z-index:200; pointer-events:none; opacity:0; background:radial-gradient(circle at center,#fff 0%,#b86cff 8%,#32105e 32%,#02010a 75%); }
+.portal-flash.active { animation:portalJump 1.5s ease-in-out; }
+@keyframes portalJump { 0%{opacity:0;transform:scale(.1)} 35%{opacity:.95;transform:scale(1)} 100%{opacity:0;transform:scale(2.5)} }
+.dimension-toast { position:fixed; z-index:201; left:50%; top:50%; transform:translate(-50%,-50%); color:#fff; font-size:clamp(12px,2vw,18px); letter-spacing:5px; text-align:center; text-shadow:0 0 20px #c08aff; opacity:0; pointer-events:none; }
+.dimension-toast.active { animation:toastPulse 2.4s ease forwards; }
+@keyframes toastPulse { 10%,75%{opacity:1} 100%{opacity:0} }
+@media(max-width:600px){ .hero{min-height:500px} .atlas-3d-wrap,#atlas3d{min-height:330px;height:330px} .atlas-hint{max-width:145px;font-size:9px} }
+
+
+/* ENDL: 180-world dimensional atlas */
+.world-explorer{margin:26px 0;padding:20px;border:1px solid #9a70ff55;border-radius:22px;background:linear-gradient(145deg,#100d27ee,#050711f2);box-shadow:0 0 42px #6633aa22,inset 0 0 50px #41216a22}
+.world-explorer h3{margin:0 0 8px;color:#e8dcff;letter-spacing:2px}
+.world-explorer .world-intro{color:#aaa0c8;font-size:13px;margin:0 0 16px}
+.sector-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.sector-tab{border:1px solid #8d6ac866;background:#17112dcc;color:#ddd1ff;border-radius:12px;padding:11px 8px;cursor:pointer;transition:.25s;font-size:12px}
+.sector-tab:hover,.sector-tab.active{border-color:#b990ff;background:linear-gradient(120deg,#492477,#16354b);box-shadow:0 0 20px #8e56ff55;transform:translateY(-2px)}
+.world-stage{height:390px;position:relative;overflow:hidden;border-radius:18px;border:1px solid #65caff44;background:radial-gradient(ellipse at center,#1d2450 0%,#090b20 52%,#03040b 100%)}
+#world3d{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.world-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#03040b99 100%)}
+.world-stage-hud{position:absolute;z-index:2;left:15px;top:13px;color:#b8dfff;font-size:10px;letter-spacing:2px;line-height:1.8;text-shadow:0 0 12px #000;pointer-events:none}
+.world-stage-count{position:absolute;z-index:2;right:15px;top:13px;color:#dfcaff;font-size:11px;letter-spacing:1px;text-align:right;pointer-events:none}
+.world-detail{margin:14px 0;padding:15px;border:1px solid #8e6dca66;border-radius:14px;background:#120d25;min-height:82px}
+.world-detail strong{display:block;color:#f0e8ff;font-size:18px;margin-bottom:5px}
+.world-detail p{margin:0;color:#b9aecf;font-size:13px}
+.world-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:12px}
+.world-chip{border:1px solid #554575;background:#100d20;color:#d9cfff;padding:9px 5px;border-radius:9px;cursor:pointer;font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.world-chip:hover,.world-chip.active{border-color:#70dfff;background:#1a2a43;box-shadow:0 0 14px #4ccfff44}
+@media(max-width:700px){.sector-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.world-list{grid-template-columns:repeat(3,minmax(0,1fr))}.world-stage{height:310px}}
+@media(max-width:420px){.world-list{grid-template-columns:repeat(2,minmax(0,1fr))}.world-explorer{padding:12px}}
+
+
+
+/* ENDL / GRIMOIRE — симметричный магический фолиант */
+.grimoire-intro{max-width:760px;margin:0 auto 18px;text-align:center;color:#d4c6ff;line-height:1.7}
+.grimoire-note{padding:13px 15px;border:1px solid #9d78e477;border-radius:13px;background:linear-gradient(120deg,#17102deF,#101b31ef);color:#e2d4ff;font-size:12px;line-height:1.6;margin:0 0 18px;box-shadow:0 0 24px #7545d522,inset 0 0 20px #9d78e411}
+.grimoire-book{position:relative;max-width:1020px;margin:24px auto 28px;padding:18px;border:1px solid #a887ed;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#302052 0%,#100d22 48%,#070914 100%);box-shadow:0 20px 65px #000b,0 0 35px #8e55ff33,inset 0 0 38px #a77cff1b;isolation:isolate}
+.grimoire-book:before{content:"";position:absolute;inset:7px;border:1px solid #b99aff66;border-radius:16px;pointer-events:none;box-shadow:inset 0 0 22px #9e6dff12}
+.grimoire-book:after{content:"✧ ᚷ ᚨ ᛗ ✧";position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:3px 18px;background:#100d22;color:#e3ceff;letter-spacing:7px;font-size:12px;text-shadow:0 0 12px #bd8cff;white-space:nowrap}
+.grimoire-book-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 10px 17px;color:#e7d6ff;font-size:10px;letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 12px #a77cff88}
+.grimoire-book-top span:last-child{color:#b9a2e8}
+.grimoire-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;overflow:hidden;border:1px solid #8e72bd;border-radius:14px;background:#100d20;box-shadow:0 9px 30px #0009;align-items:stretch}
+.grimoire-spread:after{content:"";position:absolute;z-index:3;top:0;bottom:0;left:50%;width:24px;transform:translateX(-50%);background:linear-gradient(90deg,#05040d88,#b99aff35 48%,#05040d99);box-shadow:0 0 18px #9a6cff33;pointer-events:none}
+.grimoire-index,.grimoire-page{box-sizing:border-box;position:relative;min-width:0;min-height:440px;height:100%;overflow:hidden}
+.grimoire-index{padding:36px clamp(20px,4vw,48px) 34px;background:radial-gradient(ellipse at 50% 0%,#30224b 0%,#171329 58%,#100e20 100%);color:#e9ddff;border-right:1px solid #a68bd455}
+.grimoire-index:before,.grimoire-page:before{content:"";position:absolute;inset:13px;border:1px solid #a88bd866;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 24px #a77cff12}
+.grimoire-index:after{content:"☽  ✧  ᚷ  ✧  ☾";position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#c5a6ff;font-size:14px;letter-spacing:7px;text-shadow:0 0 12px #a77cff;opacity:.9}
+.grimoire-index h3{margin:0 0 22px;font-family:Georgia,serif;font-size:clamp(17px,2vw,21px);letter-spacing:3px;color:#f0e5ff;text-align:center;text-shadow:0 0 14px #a77cff88}
+.grimoire-index-list{display:grid;gap:9px}
+.grimoire-index button{width:100%;border:1px solid #9a7bc044;border-radius:9px;background:linear-gradient(100deg,#ffffff06,#9f75e911);color:#d9c9f5;text-align:left;padding:11px 12px;font:clamp(12px,1.3vw,14px) Georgia,serif;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+.grimoire-index button:before{content:"✧  ";color:#d4adff;text-shadow:0 0 9px #bd8cff}
+.grimoire-index button:hover,.grimoire-index button.active{color:#fff;background:linear-gradient(100deg,#7e4cba44,#3b6d9a33);border-color:#d0a8ff;box-shadow:0 0 18px #9c64ff35,inset 0 0 14px #a77cff18;transform:translateX(3px)}
+.grimoire-page{padding:40px clamp(24px,4vw,52px) 42px;background:radial-gradient(ellipse at 50% 38%,#272044 0%,#17152f 52%,#0d1022 100%);color:#eee4ff;font-family:Georgia,'Times New Roman',serif;display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
+.grimoire-page:before{border-color:#a88bd866;box-shadow:inset 0 0 32px #9c6cff19,0 0 18px #8c62ff12}
+.grimoire-page:after{content:"☽  ✦  ☾";position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#c5a6ff;font-size:15px;letter-spacing:9px;text-shadow:0 0 14px #a77cff}
+.grimoire-page-kicker{text-align:center;color:#bda4e8;font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:22px;text-shadow:0 0 10px #9e6dff66}
+.grimoire-page h3{text-align:center;margin:0 0 28px;color:#f3eaff;font-size:clamp(19px,2.4vw,28px);font-weight:normal;line-height:1.3;text-shadow:0 0 16px #b58aff66;max-width:100%}
+.grimoire-page-text{white-space:pre-line;text-align:center;line-height:2;font-size:clamp(14px,1.55vw,17px);color:#e0d7f4;max-width:520px;width:100%;margin:0 auto;padding:0 4px;text-shadow:0 1px 8px #a78aff22;overflow-wrap:anywhere}
+.grimoire-page-number{position:absolute;bottom:21px;right:28px;color:#c3a9ec;font:italic 12px Georgia,serif;text-shadow:0 0 10px #a77cff66}
+.grimoire-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 4px 2px}
+.grimoire-controls button{border:1px solid #9d7bd0;background:linear-gradient(145deg,#30204a,#141126);color:#eee0ff;border-radius:10px;padding:10px 15px;cursor:pointer;font-size:12px;letter-spacing:.5px;transition:.2s;box-shadow:0 0 12px #8f59d522}
+.grimoire-controls button:hover{border-color:#e0bdff;box-shadow:0 0 18px #bd8cff55}
+.grimoire-controls button:disabled{opacity:.35;cursor:not-allowed}
+.grimoire-progress{color:#d2c0f1;font-size:11px;letter-spacing:2px;white-space:nowrap}
+@keyframes grimoireAura{0%,100%{box-shadow:0 20px 65px #000b,0 0 30px #8e55ff2b,inset 0 0 38px #a77cff18}50%{box-shadow:0 20px 65px #000b,0 0 44px #8e55ff55,inset 0 0 48px #a77cff25}}
+.grimoire-book{animation:grimoireAura 7s ease-in-out infinite}
+@media(max-width:650px){.grimoire-book{padding:12px}.grimoire-spread{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grimoire-spread:after{width:14px}.grimoire-index,.grimoire-page{min-height:390px;padding:28px 17px 38px}.grimoire-index-list{gap:7px}.grimoire-index button{font-size:11px;padding:9px 7px}.grimoire-page-kicker{font-size:8px;letter-spacing:1.5px}.grimoire-page h3{font-size:18px;margin-bottom:20px}.grimoire-page-text{font-size:13px;line-height:1.8}.grimoire-controls button{padding:9px 10px;font-size:11px}.grimoire-progress{font-size:9px;letter-spacing:1px}}
+@media(max-width:420px){.grimoire-book{padding:9px}.grimoire-index,.grimoire-page{padding-left:13px;padding-right:13px;min-height:410px}.grimoire-index h3{font-size:15px;letter-spacing:1.5px}.grimoire-index button{font-size:10px;padding:8px 5px}.grimoire-page h3{font-size:16px}.grimoire-page-text{font-size:12px;line-height:1.75}.grimoire-page-number{right:18px}}
+@media(prefers-reduced-motion:reduce){.grimoire-book{animation:none}}
+
+/* ENDL / MYTHIC SCRIPT — artifact vault */
+.artifact-vault{margin:18px 0 24px;padding:18px;border:1px solid #a77cff55;border-radius:20px;background:linear-gradient(145deg,#17102fee,#080a19f5);box-shadow:inset 0 0 45px #8a4dff18,0 0 28px #6d3ac522}
+.artifact-vault-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.artifact-vault-head h3{margin:0;color:#eadfff;letter-spacing:1.5px}
+.artifact-vault-head small{color:#a99acb;letter-spacing:2px}
+.artifact-stage{height:310px;position:relative;overflow:hidden;border:1px solid #9a77df55;border-radius:16px;background:radial-gradient(ellipse at 50% 48%,#34215d 0%,#111027 48%,#050610 100%)}
+#artifact3d{display:block;width:100%;height:100%}
+.artifact-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#03040b99 100%)}
+.artifact-hud{position:absolute;z-index:2;left:13px;top:12px;color:#cdbbff;font-size:9px;letter-spacing:2px;line-height:1.8;pointer-events:none}
+.artifact-detail{padding:13px 2px 8px;color:#c8bddf;min-height:65px}
+.artifact-detail strong{display:block;color:#f1e8ff;font-size:17px;margin-bottom:4px}
+.artifact-detail p{margin:0;font-size:13px}
+.artifact-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.artifact-chip{border:1px solid #6f5798;background:#100d20;color:#dfd3ff;border-radius:10px;padding:10px 7px;cursor:pointer;font-size:12px;transition:.2s}
+.artifact-chip:hover,.artifact-chip.active{border-color:#c09aff;background:linear-gradient(120deg,#45266e,#172e45);box-shadow:0 0 15px #9b64ff44}
+#stars{position:fixed;inset:0;pointer-events:none}
+@media(max-width:600px){.artifact-vault{padding:12px}.artifact-stage{height:260px}.artifact-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<div class="portal-flash" id="portalFlash"></div>
+<div class="dimension-toast" id="dimensionToast">ПЕРЕХОД МЕЖДУ ИЗМЕРЕНИЯМИ</div>
+
+<header>
+  <div class="logo">
+    ENDL
+    <small>ИМПЕРИЯ ТРЁХ ЛУН</small>
+  </div>
+
+  <nav>
+    <button onclick="goTo('home')">Главная</button>
+    <button onclick="goTo('universe')">Космос</button>
+    <button onclick="goTo('library')">Библиотека</button>
+    <button onclick="goTo('script')">Язык</button>
+    <button onclick="goTo('grimoire')">Гремуар</button>
+    <button onclick="goTo('shop')">Магазин</button>
+    <button onclick="openNovel()">📖 Новелла</button>
+  </nav>
+</header>
+
+<audio id="bgMusic" loop preload="none">
+  <!-- Сначала пробуем OGG; MP3 — запасной формат для браузеров без поддержки OGG. -->
+  <source src="music/endl-theme.ogg" type="audio/ogg">
+  <source src="music/endl-theme.mp3" type="audio/mpeg">
+</audio>
+
+<div class="novel-overlay" id="novelOverlay" role="dialog" aria-modal="true" aria-labelledby="novelTitle">
+  <div class="novel-window">
+    <div class="novel-top">
+      <h2 id="novelTitle">📖 Новелла ENDL</h2>
+      <button class="novel-close" onclick="closeNovel()" aria-label="Закрыть новеллу">✕</button>
+    </div>
+    <div class="novel-art" aria-hidden="true">🌙 ✦ 🌙 ✦ 🌙</div>
+    <div class="novel-speaker" id="novelSpeaker">Тора Волкотянка</div>
+    <div class="novel-dialogue" id="novelDialogue" aria-live="polite"></div>
+    <div class="novel-choices" id="novelChoices"></div>
+    <div class="novel-foot">
+      <button onclick="novelHome()">↶ К началу разговора</button>
+      <button onclick="closeNovel()">Вернуться на сайт</button>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section class="hero" id="home">
+  <canvas id="hero3d" aria-label="Анимированный трёхмерный портал ENDL"></canvas>
+  <div class="hero-content">
+    <h1>ENDL</h1>
+    <p>
+      Империя трёх лун. Целая авторская вселенная,
+      где существуют собственные миры, истории,
+      языки, магия и тайны.
+    </p>
+    <button class="action" onclick="goTo('universe')">
+      Исследовать вселенную ✦
+    </button>
+    <button class="action" onclick="enterDimension()" style="margin-left:8px">Открыть портал ⟡</button>
+    <div class="portal-caption">✧ ВРАТА В НЕИЗВЕДАННОЕ · DIMENSIONAL ACCESS ✧</div>
+  </div>
+</section>
+
+<section>
+  <h2>✦ Империя в цифрах</h2>
+  <div class="stats">
+    <div class="stat"><strong>14</strong>Галактик</div>
+    <div class="stat"><strong>168</strong>Планет</div>
+    <div class="stat"><strong>25 200</strong>Городов</div>
+    <div class="stat"><strong>3</strong>Луны</div>
+  </div>
+</section>
+
+<section id="universe">
+  <h2>🌌 Космический атлас</h2>
+  <p class="subtitle">
+    Выбери галактику, затем планету, чтобы открыть её города и поселения.
+  </p>
+
+  <div class="map-toolbar">
+    <button class="action" onclick="resetMap()">Сбросить выбор</button>
+    <span id="mapStatus" class="subtitle">
+      Выбери одну из 14 галактик.
+    </span>
+  </div>
+
+  <div class="atlas-3d-wrap">
+    <div class="atlas-hud">ENDL / HOLOGRAPHIC ATLAS<br>3D STAR SYSTEM · LIVE SCAN</div>
+    <canvas id="atlas3d" aria-label="Интерактивная трёхмерная карта галактик"></canvas>
+    <div class="atlas-focus" id="atlasFocus">14 ГАЛАКТИК · 180 МИРОВ</div>
+    <div class="atlas-hint">ПЕРЕМЕЩАЙ МЫШЬ ДЛЯ ОБЗОРА<br>ВЫБЕРИ ГАЛАКТИКУ НИЖЕ</div>
+  </div>
+
+  <div class="world-explorer" id="worldExplorer">
+    <h3>✧ АРХИВ 180 МИРОВ ENDL</h3>
+    <p class="world-intro">Шесть измерений. Сто восемьдесят миров. Выбирай сектор и исследуй его трёхмерную систему.</p>
+    <div class="sector-tabs" id="sectorTabs"></div>
+    <div class="world-stage">
+      <div class="world-stage-hud">ENDL / DEEP SPACE SCANNER<br>180 WORLDS · 6 SECTORS</div>
+      <div class="world-stage-count" id="worldStageCount">СЕКТОР I · 30 ОБЪЕКТОВ</div>
+      <canvas id="world3d" aria-label="Трёхмерная система из 180 миров ENDL"></canvas>
+    </div>
+    <div class="world-detail" id="worldDetail"><strong>Выбери светящийся мир</strong><p>Нажми на сферу в 3D-сцене или на название ниже, чтобы открыть его данные.</p></div>
+    <div class="world-list" id="worldList"></div>
+  </div>
+
+  <div class="map">
+    <div class="galaxies" id="galaxies"></div>
+  </div>
+
+  <div class="panel details" id="details">
+    <h2 id="galaxyTitle">Галактика</h2>
+    <p class="subtitle" id="galaxyDescription"></p>
+    <div class="planets" id="planets"></div>
+  </div>
+
+  <div class="panel city-archive" id="cityArchive">
+    <h2 id="planetTitle">Планета</h2>
+    <p class="subtitle">
+      На этой планете 150 городов. Названия пока временные.
+    </p>
+
+    <input
+      class="city-search"
+      id="citySearch"
+      placeholder="Поиск города..."
+      oninput="renderCities()"
+    >
+
+    <div class="cities" id="cities"></div>
+
+    <div class="city-info" id="cityInfo">
+      <h3 id="cityName"></h3>
+      <p id="cityDescription"></p>
+    </div>
+  </div>
+</section>
+
+<section id="library">
+  <h2>📚 Библиотека ENDL</h2>
+  <div class="cards">
+    <div class="content-card">
+      <div class="emoji">🐺</div>
+      <h3>Тора: Волкотянка</h3>
+      <p>
+        Главная история и мир авторской вселенной.
+        Здесь будут главы, персонажи и события.
+      </p>
+      <button class="action" onclick="showMessage('Раздел истории Торы')">
+        Открыть
+      </button>
+    </div>
+
+    <div class="content-card">
+      <div class="emoji">📖</div>
+      <h3>Рассказы</h3>
+      <p>Дополнительные истории, легенды, хроники и заметки.</p>
+      <button class="action" onclick="showMessage('Архив рассказов')">
+        Открыть
+      </button>
+    </div>
+
+    <div class="content-card">
+      <div class="emoji">🪐</div>
+      <h3>Энциклопедия</h3>
+      <p>Сведения о планетах, городах, галактиках и существах.</p>
+      <button class="action" onclick="goTo('universe')">
+        Открыть атлас
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="script">
+  <h2>🔮 Мифический скрипт</h2>
+  <div class="panel">
+    <p class="subtitle">
+      Авторская письменность и язык вселенной ENDL.
+      Здесь можно хранить символы, правила и переводы.
+    </p>
+
+    <div class="artifact-vault" id="artifactVault">
+      <div class="artifact-vault-head">
+        <h3>✧ ХРАНИЛИЩЕ АРТЕФАКТОВ</h3>
+        <small>MYTHIC SCRIPT / RELICS</small>
+      </div>
+      <div class="artifact-stage">
+        <div class="artifact-hud">ENDL / RELIC CONTAINMENT<br>3D OBJECT · ROTATING DISPLAY</div>
+        <canvas id="artifact3d" aria-label="Интерактивная трёхмерная витрина артефактов"></canvas>
+      </div>
+      <div class="artifact-detail" id="artifactDetail"><strong>Кристалл Первого Эха</strong><p>Древний фокус, хранящий отголосок первого открытия портала.</p></div>
+      <div class="artifact-list" id="artifactList"></div>
+    </div>
+
+    <h3>Моя запись</h3>
+    <textarea class="editor" id="scriptText"
+      placeholder="Введи символы, слова или правила Мифического скрипта..."></textarea>
+
+    <button class="action" onclick="saveText('scriptText')">
+      Сохранить запись
+    </button>
+    <span id="scriptStatus"></span>
+  </div>
+</section>
+
+<section id="grimoire">
+  <h2>📜 Гремуар</h2>
+  <div class="panel">
+    <p class="grimoire-intro">
+      Архив заклинаний ENDL. Каждая запись хранится как отдельная глава Гремуара.
+      Новые заклинания будут добавляться сюда по мере появления будущих песен.
+    </p>
+
+    <div class="grimoire-note">✧ <strong>Хроники Гремуара:</strong> шесть глав, записанных на страницах древней книги. Выбирай главу в оглавлении или перелистывай страницы. Новые заклинания будут вписываться сюда по мере появления будущих песен.</div>
+    <div class="grimoire-book" aria-label="Открытая книга Гремуара">
+      <div class="grimoire-book-top"><span>ENDL · Codex Arcanum</span><span>Том I · Хроники заклинаний</span></div>
+      <div class="grimoire-spread">
+        <aside class="grimoire-index">
+          <h3>Оглавление</h3>
+          <div class="grimoire-index-list" id="spellIndex" aria-label="Главы Гремуара"></div>
+        </aside>
+        <article class="grimoire-page" aria-live="polite">
+          <div class="grimoire-page-kicker" id="spellKicker">Глава 01 · Запись из Гремуара</div>
+          <h3 id="spellTitle">Заклинание подчинения</h3>
+          <div class="grimoire-page-text" id="spellText"></div>
+          <div class="grimoire-page-number" id="spellPageNumber">— 01 —</div>
+        </article>
+      </div>
+      <div class="grimoire-controls">
+        <button type="button" id="spellPrev
+">← Предыдущая</button>
+        <span class="grimoire-progress" id="spellProgress">СТРАНИЦА 01 / 06</span>
+        <button type="button" id="spellNext">Следующая →</button>
+      </div>
+    </div>
+
+    <h3>Дополнительные записи</h3>
+    <p class="subtitle">Здесь можно дописывать новые заклинания, заметки и магические правила. Нажми «Сохранить», чтобы оставить запись в этом браузере.</p>
+    <textarea class="editor" id="grimoireText"
+      placeholder="Запиши сюда заклинания, описания магии и артефактов..."></textarea>
+
+    <button class="action" onclick="saveText('grimoireText')">
+      Сохранить в Гремуар
+    </button>
+    <span id="grimoireStatus"></span>
+  </div>
+</section>
+
+<section id="shop">
+  <h2>🛍️ Магазин ENDL</h2>
+  <p class="subtitle">
+    Здесь можно разместить собственные авторские произведения,
+    книги, иллюстрации и другие материалы.
+  </p>
+
+  <div class="cards">
+    <div class="content-card">
+      <div class="emoji">📕</div>
+      <h3>Авторские книги</h3>
+      <p>Место для собственных книг и сборников.</p>
+      <button class="action" onclick="showMessage('Каталог книг пока пуст')">
+        Каталог
+      </button>
+    </div>
+
+    <div class="content-card">
+      <div class="emoji">🎨</div>
+      <h3>Иллюстрации</h3>
+      <p>Галерея артов и авторских изображений.</p>
+      <button class="action" onclick="showMessage('Галерея пока пустая')">
+        Галерея
+      </button>
+    </div>
+
+    <div class="content-card">
+      <div class="emoji">✨</div>
+      <h3>Коллекция ENDL</h3>
+      <p>Особые материалы и авторские проекты.</p>
+      <button class="action" onclick="showMessage('Коллекция скоро появится')">
+        Смотреть
+      </button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- АВТОР И ССЫЛКИ -->
+
+<footer class="creator-footer">
+  <h2>ENDL</h2>
+  <p>Империя трёх лун · Авторская вселенная</p>
+
+  <div class="creator-box">
+    <div class="creator-symbol">✦</div>
+    <h3>Создатель проекта</h3>
+    <p class="author-name">⋉⋐.-(∈н∇) -.⋑⋊</p>
+    <p>Автор и создатель вселенной ENDL</p>
+
+    <p>
+      Личная связь:
+      <a href="https://t.me/new_time_forward"
+         target="_blank" rel="noopener noreferrer">
+        @new_time_forward
+      </a>
+    </p>
+  </div>
+
+  <h3 class="links-title">Мои проекты и ресурсы</h3>
+
+  <div class="social-links">
+    <a href="https://fnaf228bass-bit.github.io/tora-legends/"
+       target="_blank" rel="noopener noreferrer">
+      🌐 Мой сайт — Tora Legends
+    </a>
+
+    <a href="https://youtu.be/LgL-lVkEJz0?si=SE7ePFfpnxzUenEK"
+       target="_blank" rel="noopener noreferrer">
+      ▶ Мой YouTube
+    </a>
+
+    <a href="https://t.me/+YRQa36Qa0bA3OTdi"
+       target="_blank" rel="noopener noreferrer">
+      ✈ Мой Telegram
+    </a>
+
+    <a href="https://t.me/perehodnik2345607/5"
+       target="_blank" rel="noopener noreferrer">
+      🎵 Музыкальный архив
+    </a>
+  </div>
+
+  <p class="copyright">
+    © ENDL · Все права на оригинальные материалы принадлежат автору.
+  </p>
+</footer>
+
+<script>
+// ======================================
+// 1. АНИМАЦИЯ ЗВЁЗД
+// ======================================
+
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+let stars = [];
+
+function resizeStars() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stars = Array.from({ length: 190 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    length: 5 + Math.random() * 22,
+    speed: 1.1 + Math.random() * 3.2,
+    drift: .65 + Math.random() * 1.15,
+    alpha: .25 + Math.random() * .7,
+    width: .45 + Math.random() * 1.15
+  }));
+}
+
+function animateStars() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  stars.forEach(star => {
+    const tailX = star.x - star.length * .72;
+    const tailY = star.y - star.length;
+    const gradient = ctx.createLinearGradient(tailX, tailY, star.x, star.y);
+    gradient.addColorStop(0, 'rgba(125,155,255,0)');
+    gradient.addColorStop(1, `rgba(218,205,255,${star.alpha})`);
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = star.width;
+    ctx.beginPath();
+    ctx.moveTo(tailX, tailY);
+    ctx.lineTo(star.x, star.y);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(235,230,255,${star.alpha})`;
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.width * .8, 0, Math.PI * 2);
+    ctx.fill();
+    star.x += star.drift;
+    star.y += star.speed;
+    if (star.y > window.innerHeight + 30 || star.x > window.innerWidth + 30) {
+      star.x = Math.random() * (window.innerWidth * .45) - 30;
+      star.y = -20 - Math.random() * 100;
+    }
+  });
+  requestAnimationFrame(animateStars);
+}
+
+// ======================================
+// 2. ДАННЫЕ ВСЕЛЕННОЙ
+// ======================================
+
+const GALAXY_COUNT = 14;
+const PLANET_COUNT = 12;
+const CITY_COUNT = 150;
+
+const galaxyNames = [
+  "Звёзный придел",
+  "Небитья",
+  "Некрозвёзды",
+  "Кибер",
+  "Тоталити",
+  "Андромедиум",
+  "Октава",
+  "Бугрансия",
+  "Смерть",
+  "Темнотукия",
+  "Млечный путь",
+  "Андромеда",
+  "Падшая звезда",
+  "Упакоения"
+];
+
+const planetNames = [
+  "Альфа", "Бета", "Гамма", "Дельта",
+  "Эпсилон", "Зета", "Эта", "Тета",
+  "Йота", "Каппа", "Лямбда", "Омега"
+];
+
+let selectedGalaxy = null;
+let selectedPlanet = null;
+let currentCities = [];
+
+
+// ======================================
+// 3. СОЗДАНИЕ ГАЛАКТИК
+// ======================================
+
+function createGalaxies() {
+  const container = document.getElementById("galaxies");
+  container.innerHTML = "";
+
+  for (let i = 0; i < GALAXY_COUNT; i++) {
+    const button = document.createElement("button");
+    button.className = "galaxy";
+
+    button.innerHTML = `
+      <span class="symbol">✧</span>
+      <strong>${galaxyNames[i]}</strong>
+      <small>Галактика ${i + 1}</small>
+    `;
+
+    button.addEventListener("click", () => selectGalaxy(i));
+    container.appendChild(button);
+  }
+}
+
+function selectGalaxy(index) {
+  selectedGalaxy = index;
+  const focus = document.getElementById("atlasFocus");
+  if (focus) focus.textContent = "✦ " + galaxyNames[index].toUpperCase() + " · ГАЛАКТИКА " + String(index + 1).padStart(2, "0");
+  selectedPlanet = null;
+
+  document.querySelectorAll(".galaxy").forEach((element, i) => {
+    element.classList.toggle("selected", i === index);
+  });
+
+  document.getElementById("details").classList.add("active");
+  document.getElementById("cityArchive").classList.remove("active");
+
+  document.getElementById("galaxyTitle").textContent =
+    galaxyNames[index] + " — Галактика " + (index + 1);
+
+  document.getElementById("galaxyDescription").textContent =
+    "В этой галактике находятся 12 планет. Выбери одну из них.";
+
+  document.getElementById("mapStatus").textContent =
+    "Выбрана галактика «" + galaxyNames[index] + "»";
+
+  createPlanets();
+}
+
+
+// ======================================
+// 4. СОЗДАНИЕ ПЛАНЕТ
+// ======================================
+
+function createPlanets() {
+  const container = document.getElementById("planets");
+  container.innerHTML = "";
+
+  for (let i = 0; i < PLANET_COUNT; i++) {
+    const button = document.createElement("button");
+    button.className = "planet";
+
+    button.innerHTML = `
+      <span class="orb">🪐</span>
+      <strong>${planetNames[i]}</strong>
+      <div><small>Планета ${i + 1}</small></div>
+      <small>150 городов</small>
+    `;
+
+    button.addEventListener("click", () => selectPlanet(i));
+    container.appendChild(button);
+  }
+}
+
+
+// ======================================
+// 5. СОЗДАНИЕ ГОРОДОВ
+// ======================================
+
+function createCities(galaxyIndex, planetIndex) {
+  currentCities = [];
+
+  for (let i = 0; i < CITY_COUNT; i++) {
+    currentCities.push({
+      id: i + 1,
+      name: "Город " + String(i + 1).padStart(3, "0"),
+      description: "Описание этого города пока не добавлено.",
+      special: false
+    });
+  }
+
+  // Временное расположение деревни Пост:
+  // 14-я галактика, 1-я планета.
+  // Это отдельная деревня сверх 150 городов.
+  if (galaxyIndex === 13 && planetIndex === 0) {
+    currentCities.push({
+      id: 151,
+      name: "Пост",
+      description: "Особенная деревня вселенной ENDL. Здесь можно добавить её настоящую историю.",
+      special: true
+    });
+  }
+}
+
+function selectPlanet(index) {
+  selectedPlanet = index;
+  const focus = document.getElementById("atlasFocus");
+  if (focus) focus.textContent = "TARGET: " + planetNames[index].toUpperCase() + " · " + galaxyNames[selectedGalaxy].toUpperCase();
+
+  document.querySelectorAll(".planet").forEach((element, i) => {
+    element.classList.toggle("selected", i === index);
+  });
+
+  document.getElementById("cityArchive").classList.add("active");
+
+  document.getElementById("planetTitle").textContent =
+    galaxyNames[selectedGalaxy] + " / " + planetNames[index];
+
+  document.getElementById("citySearch").value = "";
+
+  createCities(selectedGalaxy, index);
+  renderCities();
+
+  document.getElementById("cityInfo").classList.remove("active");
+}
+
+
+// ======================================
+// 6. ОТОБРАЖЕНИЕ ГОРОДОВ
+// ======================================
+
+function renderCities() {
+  const container = document.getElementById("cities");
+  const search = document.getElementById("citySearch").value
+    .trim()
+    .toLowerCase();
+
+  container.innerHTML = "";
+
+  const filtered = currentCities.filter(city =>
+    city.name.toLowerCase().includes(search)
+  );
+
+  filtered.forEach(city => {
+    const button = document.createElement("button");
+
+    button.className = city.special ? "city special" : "city";
+
+    button.textContent = city.special
+      ? "✦ " + city.name + " — деревня"
+      : city.name;
+
+    button.addEventListener("click", () => showCity(city));
+    container.appendChild(button);
+  });
+
+  if (filtered.length === 0) {
+    container.textContent = "Ничего не найдено.";
+  }
+}
+
+function showCity(city) {
+  const info = document.getElementById("cityInfo");
+
+  info.classList.add("active");
+
+  document.getElementById("cityName").textContent =
+    city.special ? "✦ " + city.name : city.name;
+
+  document.getElementById("cityDescription").textContent =
+    city.description;
+}
+
+
+// ======================================
+// 7. СБРОС КАРТЫ
+// ======================================
+
+function resetMap() {
+  selectedGalaxy = null;
+  selectedPlanet = null;
+  currentCities = [];
+
+  document.querySelectorAll(".galaxy").forEach(element => {
+    element.classList.remove("selected");
+  });
+
+  document.getElementById("details").classList.remove("active");
+  document.getElementById("cityArchive").classList.remove("active");
+  document.getElementById("cityInfo").classList.remove("active");
+
+  document.getElementById("mapStatus").textContent =
+    "Выбери одну из 14 галактик.";
+}
+
+
+// ======================================
+// 8. НАВИГАЦИЯ
+// ======================================
+
+function goTo(id) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+}
+
+
+// ======================================
+// 9. СОХРАНЕНИЕ ТЕКСТОВ
+// ======================================
+
+// ======================================
+// ГРЕМУАР — авторский архив заклинаний
+// Новые записи можно добавлять в массив SPELL_ARCHIVE.
+// ======================================
+const SPELL_ARCHIVE = [
+  {
+    title: "Заклинание подчинения",
+    text: `I do care, and I am at ease.
+Light from the heavens falls upon the floor—
+Circle of time, command this magic!
+Let the darkness within be consumed. Vanish evaporate!`
+  },
+  {
+    title: "Заклинание неновисти",
+    text: `שדים מהגיהנום קמו; אני משלח בך את שנאתי, טורה.
+מכה ארגמנית פוגעת בברכייך — את קורסת, נטולת כל כוח!`
+  },
+  {
+    title: "Заклинание изгнания",
+    text: `Get out of my soul, you dark void!
+I’ll find my own comfort!
+Fall into the abyss, void,
+I’ll make my way back to myself!
+Leave! Vanish! Get out!`
+  },
+  {
+    title: "Заклинание превращения Торы в волчицу",
+    text: `Farewell, humanity, welcome the night,
+The wolf-path in the dark is my only light.
+The moon is my companion, far away from home,
+Through the looking-glass, as a wolf I roam.`
+  },
+  {
+    title: "Заклинание отречения",
+    text: `Two different fates,
+two souls left behind,
+Torn by the rift that layout in time.
+The fracture is deep,
+the darkness is near,
+Washed in the rain of a century's tear.`
+  },
+  {
+    title: "Заклинание истины",
+    text: `I will rise like an angel in the dark,
+Leaving behind every painful mark.
+Wings of shadow, soul of light,
+I am the queen of the endless night.`
+  }
+];
+
+let currentSpellPage = 0;
+
+function renderSpellArchive() {
+  const index = document.getElementById("spellIndex");
+  if (!index) return;
+  index.replaceChildren();
+  SPELL_ARCHIVE.forEach((spell, i) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = spell.title;
+    item.addEventListener("click", () => showSpellPage(i));
+    index.append(item);
+  });
+  document.getElementById("spellPrev")?.addEventListener("click", () => showSpellPage(currentSpellPage - 1));
+  document.getElementById("spellNext")?.addEventListener("click", () => showSpellPage(currentSpellPage + 1));
+  showSpellPage(0);
+}
+
+function showSpellPage(page) {
+  if (!SPELL_ARCHIVE.length) return;
+  currentSpellPage = Math.max(0, Math.min(SPELL_ARCHIVE.length - 1, page));
+  const spell = SPELL_ARCHIVE[currentSpellPage];
+  const num = String(currentSpellPage + 1).padStart(2, "0");
+  document.getElementById("spellKicker").textContent = `Глава ${num} · Запись из Гремуара`;
+  document.getElementById("spellTitle").textContent = spell.title;
+  document.getElementById("spellText").textContent = spell.text;
+  document.getElementById("spellPageNumber").textContent = `— ${num} —`;
+  document.getElementById("spellProgress").textContent = `СТРАНИЦА ${num} / ${String(SPELL_ARCHIVE.length).padStart(2, "0")}`;
+  document.getElementById("spellPrev").disabled = currentSpellPage === 0;
+  document.getElementById("spellNext").disabled = currentSpellPage === SPELL_ARCHIVE.length - 1;
+  document.querySelectorAll("#spellIndex button").forEach((button, i) => {
+    button.classList.toggle("active", i === currentSpellPage);
+    button.setAttribute("aria-current", i === currentSpellPage ? "page" : "false");
+  });
+}
+
+function saveText(id) {
+  const value = document.getElementById(id).value;
+
+  try {
+    localStorage.setItem("endl_" + id, value);
+
+    const status = id === "scriptText"
+      ? "scriptStatus"
+      : "grimoireStatus";
+
+    document.getElementById(status).textContent =
+      " ✓ Сохранено в этом браузере";
+  } catch (error) {
+    alert("Не удалось сохранить запись.");
+  }
+}
+
+function loadText(id) {
+  try {
+    const saved = localStorage.getItem("endl_" + id);
+
+    if (saved !== null) {
+      document.getElementById(id).value = saved;
+    }
+  } catch (error) {
+    console.warn("Не удалось загрузить запись:", error);
+  }
+}
+
+
+// ======================================
+// 10. УВЕДОМЛЕНИЯ
+// ======================================
+
+function showMessage(message) {
+  alert(message);
+}
+
+
+// ======================================
+// 11. ИНТЕРАКТИВНАЯ НОВЕЛЛА С ТОРОЙ
+// ======================================
+
+const novelOverlay = document.getElementById("novelOverlay");
+const novelDialogue = document.getElementById("novelDialogue");
+const novelChoices = document.getElementById("novelChoices");
+const novelSpeaker = document.getElementById("novelSpeaker");
+
+const novelTopics = {
+  moons: {
+    title: "Три луны",
+    text: "Три луны — важная часть названия нашей Империи. Но знаешь, путешественник, их настоящая история ещё не записана в моём рассказе. Я не хочу выдумывать её вместо автора. Когда создатель ENDL добавит подробности, я с радостью всё тебе расскажу!",
+    choices: [
+      { label: "А пока расскажи, что ещё можно исследовать.", next: "menu" },
+      { label: "Хочу узнать о галактиках.", next: "galaxies" },
+      { label: "Вернуться к выбору тем.", next: "menu" }
+    ]
+  },
+  galaxies: {
+    title: "14 галактик",
+    text: "В атласе ENDL обозначены 14 галактик. В каждой предусмотрено по 12 планет — всего 168 планет. На каждой планете в атласе пока отображается 150 городов. Названия многих мест ещё временные, так что впереди у нас много открытий!",
+    choices: [
+      { label: "Покажи мне космический атлас!", action: "atlas" },
+      { label: "Расскажи о деревне Пост.", next: "post" },
+      { label: "Выбрать другую тему.", next: "menu" }
+    ]
+  },
+  tora: {
+    title: "О Торе",
+    text: "Меня зовут Тора Волкотянка. Очень приятно познакомиться! Пока я рассказала тебе только своё имя. Моя подробная история, характер и приключения будут открываться здесь по мере того, как автор добавит их в ENDL.",
+    choices: [
+      { label: "Рада знакомству, Тора! Давай исследовать мир.", next: "menu" },
+      { label: "Расскажи о галактиках.", next: "galaxies" },
+      { label: "Вернуться к началу.", next: "menu" }
+    ]
+  },
+  post: {
+    title: "Деревня Пост",
+    text: "Пост — особенная деревня во вселенной ENDL. Я знаю, что она существует, но её расположение и история пока не раскрыты в моих записях. Не стану придумывать за автора. Может быть, однажды ты поможешь мне узнать её секреты?",
+    choices: [
+      { label: "Хочу узнать о галактиках.", next: "galaxies" },
+      { label: "Вернуться к выбору тем.", next: "menu" }
+    ]
+  },
+  script: {
+    title: "Мифический скрипт",
+    text: "Мифический скрипт — авторская письменность и язык вселенной ENDL. Здесь можно будет изучать символы, слова, правила и переводы. Когда автор добавит новые записи, мы сможем разбирать их вместе!",
+    choices: [
+      { label: "Открыть раздел языка.", action: "script" },
+      { label: "Узнать о Гремуаре.", next: "grimoire" },
+      { label: "К выбору тем.", next: "menu" }
+    ]
+  },
+  grimoire: {
+    title: "Гремуар",
+    text: "Гремуар — книга заклинаний мира ENDL. В ней предусмотрено место для магических правил, ритуалов и артефактов. Сами заклинания и их свойства будет добавлять автор — я не стану придумывать их без него.",
+    choices: [
+      { label: "Открыть Гремуар.", action: "grimoire" },
+      { label: "Вернуться к выбору тем.", next: "menu" }
+    ]
+  }
+};
+
+function openNovel() {
+  novelOverlay.classList.add("active");
+  const saved = localStorage.getItem("endl_novel_topic");
+  if (saved && novelTopics[saved]) renderNovelTopic(saved);
+  else novelHome();
+}
+
+function closeNovel() { novelOverlay.classList.remove("active"); }
+
+function novelHome() {
+  localStorage.removeItem("endl_novel_topic");
+  novelSpeaker.textContent = "Тора Волкотянка";
+  novelDialogue.textContent = "Ой! Привет! Я раньше тебя здесь не видела. Ты, наверное, новый путешественник?\n\nМеня зовут Тора Волкотянка. Добро пожаловать в ENDL — Империю трёх лун! О чём хочешь поговорить?";
+  novelChoices.innerHTML = "";
+  const choices = [
+    ["🌙 Расскажи о трёх лунах", "moons"],
+    ["🌌 Хочу узнать о 14 галактиках", "galaxies"],
+    ["💙 Расскажи о себе, Тора", "tora"],
+    ["🏡 Что за деревня Пост?", "post"],
+    ["🔮 Что такое Мифический скрипт?", "script"],
+    ["📜 Расскажи о Гремуаре", "grimoire"]
+  ];
+  choices.forEach(([label, topic]) => addNovelChoice(label, () => renderNovelTopic(topic)));
+}
+
+function renderNovelTopic(topic) {
+  const data = novelTopics[topic];
+  if (!data) return novelHome();
+  localStorage.setItem("endl_novel_topic", topic);
+  novelSpeaker.textContent = "Тора · " + data.title;
+  novelDialogue.textContent = data.text;
+  novelChoices.innerHTML = "";
+  data.choices.forEach(choice => {
+    addNovelChoice(choice.label, () => {
+      if (choice.next) renderNovelTopic(choice.next);
+      else if (choice.action === "atlas") { closeNovel(); goTo("universe"); }
+      else if (choice.action === "script") { closeNovel(); goTo("script"); }
+      else if (choice.action === "grimoire") { closeNovel(); goTo("grimoire"); }
+    });
+  });
+}
+
+function addNovelChoice(label, callback) {
+  const button = document.createElement("button");
+  button.className = "novel-choice";
+  button.textContent = label;
+  button.addEventListener("click", callback);
+  novelChoices.appendChild(button);
+}
+
+// Закрытие окна кликом по затемнённому фону и клавишей Escape.
+novelOverlay.addEventListener("click", event => {
+  if (event.target === novelOverlay) closeNovel();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeNovel();
+});
+
+// Фоновая музыка: браузер запускает её после первого действия пользователя.
+const bgMusic = document.getElementById("bgMusic");
+bgMusic.volume = 0.35;
+let musicStarted = false;
+function startBackgroundMusic() {
+  if (musicStarted) return;
+  bgMusic.play().then(() => { musicStarted = true; }).catch(() => {
+    // Если файл ещё не добавлен или браузер запретил запуск, сайт продолжит работать без музыки.
+  });
+}
+document.addEventListener("pointerdown", startBackgroundMusic, { once: true });
+document.addEventListener("keydown", startBackgroundMusic, { once: true });
+
+// ======================================
+// 12. ЗАПУСК САЙТА
+// ======================================
+
+createGalaxies();
+renderSpellArchive();
+loadText("scriptText");
+loadText("grimoireText");
+
+</script>
+
+
+<script type="module">
+// Three.js: декоративный портал на главной и интерактивный голографический атлас.
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+function makeScene(canvas, opts={}) {
+  if (!canvas) return null;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(48, 1, .1, 180);
+  camera.position.set(0, 0, opts.atlas ? 17 : 10);
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  const group = new THREE.Group(); scene.add(group);
+  scene.add(new THREE.AmbientLight(0x8c70c9, 1.8));
+  const light = new THREE.PointLight(0x9c48ff, 65, 50); light.position.set(0,0,3); scene.add(light);
+  const cyan = new THREE.PointLight(0x39cfff, 35, 40); cyan.position.set(-5,2,-3); scene.add(cyan);
+  const starsGeo = new THREE.BufferGeometry();
+  const count = opts.atlas ? 1500 : 900;
+  const arr = new Float32Array(count*3);
+  for(let i=0;i<count;i++){arr[i*3]=(Math.random()-.5)*45;arr[i*3+1]=(Math.random()-.5)*28;arr[i*3+2]=(Math.random()-.5)*35;}
+  starsGeo.setAttribute('position',new THREE.BufferAttribute(arr,3));
+  const starField = new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xd9c8ff,size:.075,transparent:true,opacity:.85})); scene.add(starField);
+  if(!opts.atlas){
+    const outer = new THREE.Mesh(new THREE.TorusGeometry(2.65,.105,24,180),new THREE.MeshStandardMaterial({color:0xb98aff,emissive:0x852dff,emissiveIntensity:3,metalness:.8,roughness:.2})); group.add(outer);
+    const inner = new THREE.Mesh(new THREE.TorusGeometry(2.35,.035,12,160),new THREE.MeshBasicMaterial({color:0x54dfff})); group.add(inner);
+    const core = new THREE.Mesh(new THREE.CircleGeometry(2.35,96),new THREE.MeshBasicMaterial({color:0x17082f,transparent:true,opacity:.82,side:THREE.DoubleSide}));core.position.z=-.12;group.add(core);
+    const swirl = new THREE.Group(); group.add(swirl);
+    for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(1.65+i*.12,.012,6,120),new THREE.MeshBasicMaterial({color:i%2?0x8d52ff:0x40dfff,transparent:true,opacity:.55}));m.rotation.x=i*.17;m.rotation.y=i*.31;swirl.add(m);}
+    for(let i=0;i<18;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.12+Math.random()*.2,1),new THREE.MeshStandardMaterial({color:0x9d73ff,emissive:0x5420a0,emissiveIntensity:2,metalness:.7}));const a=i/18*Math.PI*2,r=3.4+Math.random()*1.7;c.position.set(Math.cos(a)*r,Math.sin(a)*r*.58,(Math.random()-.5)*3);group.add(c);}
+    return {scene,camera,renderer,group,light,starField,swirl:null,resize(){const w=canvas.clientWidth||canvas.parentElement.clientWidth;const h=canvas.clientHeight||canvas.parentElement.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},tick(t,mx,my){group.rotation.y+=(mx*.16-group.rotation.y)*.025;group.rotation.x+=(-my*.1-group.rotation.x)*.025;group.rotation.z=Math.sin(t*.22)*.07;inner.rotation.z=t*.16;outer.rotation.z=-t*.09;core.material.opacity=.68+Math.sin(t*2)*.12;starField.rotation.y=t*.008;light.intensity=55+Math.sin(t*2)*12;renderer.render(scene,camera);}};
+  }
+  // 14 мини-галактик, каждая — спираль частиц с центральным светилом.
+  const galaxyGroups=[];
+  for(let g=0;g<14;g++){
+    const orbit=new THREE.Group();
+    const angle=g/14*Math.PI*2, radius=5.1+(g%3)*.65;
+    orbit.position.set(Math.cos(angle)*radius,Math.sin(angle)*radius*.55,(g%4-1.5)*.8);
+    const hue=g/14; const color=new THREE.Color().setHSL(.72+hue*.18,.82,.68);
+    const core=new THREE.Mesh(new THREE.SphereGeometry(.22,20,20),new THREE.MeshBasicMaterial({color}));orbit.add(core);
+    const pts=[];for(let j=0;j<90;j++){const a=j*.34,r=.12+Math.sqrt(j/90)*1.05;pts.push(Math.cos(a)*r,Math.sin(a)*r*.58,(Math.random()-.5)*.25);}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+    const cloud=new THREE.Points(geo,new THREE.PointsMaterial({color,size:.045,transparent:true,opacity:.85}));orbit.add(cloud);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(1.25,12,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));orbit.add(hit);hit.userData.galaxyIndex=g;
+    group.add(orbit);galaxyGroups.push({orbit,hit,core});
+  }
+  const central=new THREE.Mesh(new THREE.SphereGeometry(.8,32,32),new THREE.MeshBasicMaterial({color:0x9b6cff}));group.add(central);
+  const centralRing=new THREE.Mesh(new THREE.TorusGeometry(1.25,.025,8,100),new THREE.MeshBasicMaterial({color:0x54dfff,transparent:true,opacity:.7}));group.add(centralRing);
+  const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
+  canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;});
+  canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(galaxyGroups.map(x=>x.hit));if(hits.length&&typeof window.selectGalaxy==='function')window.selectGalaxy(hits[0].object.userData.galaxyIndex);});
+  return {scene,camera,renderer,group,light,starField,galaxyGroups,resize(){const w=canvas.clientWidth||canvas.parentElement.clientWidth;const h=canvas.clientHeight||canvas.parentElement.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},tick(t,mx,my){group.rotation.y+=(mx*.22-group.rotation.y)*.018;group.rotation.x+=(-my*.13-group.rotation.x)*.018;galaxyGroups.forEach((g,i)=>{g.orbit.rotation.z=Math.sin(t*.18+i)*.08;g.core.scale.setScalar(1+Math.sin(t*2+i)*.12);});centralRing.rotation.x=1.1;centralRing.rotation.z=t*.12;central.rotation.y=t*.25;starField.rotation.y=t*.006;renderer.render(scene,camera);}};
+}
+
+try {
+ const hero=makeScene(document.getElementById('hero3d'));
+ const atlas=makeScene(document.getElementById('atlas3d'),{atlas:true});
+ const pointer={x:0,y:0};window.addEventListener('pointermove',e=>{pointer.x=(e.clientX/innerWidth-.5)*2;pointer.y=(e.clientY/innerHeight-.5)*2;});
+ function resize(){hero?.resize();atlas?.resize();}window.addEventListener('resize',resize);resize();
+ const start=performance.now();function frame(now){const t=(now-start)/1000;hero?.tick(t,pointer.x,pointer.y);atlas?.tick(t,pointer.x,pointer.y);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+} catch(err) { console.warn('3D ENDL не загрузился; остальной сайт продолжит работать.',err); }
+</script>
+<script>
+function enterDimension(){
+ const flash=document.getElementById('portalFlash');const toast=document.getElementById('dimensionToast');
+ flash.classList.remove('active');toast.classList.remove('active');void flash.offsetWidth;
+ flash.classList.add('active');toast.classList.add('active');
+ setTimeout(()=>{document.getElementById('universe').scrollIntoView({behavior:'smooth'});},650);
+}
+</script>
+
+
+<script>
+// Каталог миров: названия, рунические коды и описания из шести секторов.
+const ENDL_WORLDS = [{"name":"ᚲ-Аш","rune":"Кеназ-Аш","desc":"Угасший факел пепла"},{"name":"ᛊ-Огар","rune":"Соулу-Огар","desc":"Выжженный солнцем"},{"name":"ᚦ-Игнис","rune":"Турисаз-Игнис","desc":"Шип пламени"},{"name":"ᚺ-Зола","rune":"Хагалаз-Зола","desc":"Град из горячего праха"},{"name":"ᚲᚺ-Вар","rune":"Кеназ-Хагалаз","desc":"Пожар разрушения"},{"name":"ᛊᛟ-Пир","rune":"Соулу-Одал","desc":"Сожженный дом"},{"name":"ᚦᚲ-Кхар","rune":"Турисаз-Кеназ","desc":"Удар огня"},{"name":"ᚾ-Тлен","rune":"Наутиз-Тлен","desc":"Голод пламени"},{"name":"ᚲ-Синтер","rune":"Кеназ-Синтер","desc":"Тлеющий уголь"},{"name":"ᛊ-Шрам","rune":"Соулу-Шрам","desc":"Ожог мира"},{"name":"ᛇ-Сажа","rune":"Эйваз-Сажа","desc":"Пепел мирового древа"},{"name":"ᚲ-Мор","rune":"Кеназ-Мор","desc":"Смертельный жар"},{"name":"ᚦ-Вулкан","rune":"Турисаз-Вулкан","desc":"Клык недр"},{"name":"ᚺ-Дым","rune":"Хагалаз-Дым","desc":"Буря копоти"},{"name":"ᛊ-Печь","rune":"Соулу-Печь","desc":"Раскаленный предел"},{"name":"ᚲ-Руин","rune":"Кеназ-Руин","desc":"Оплавленный камень"},{"name":"ᚾᚲ-Жар","rune":"Наутиз-Кеназ","desc":"Пытка огнем"},{"name":"ᛟ-Прах","rune":"Одал-Прах","desc":"Наследие пепла"},{"name":"ᚲ-Атра","rune":"Кеназ-Атра","desc":"Черное пламя"},{"name":"ᛊ-Финал","rune":"Соулу-Финал","desc":"Последний восход"},{"name":"ᚦ-Бранд","rune":"Турисаз-Бранд","desc":"Клеймо пожара"},{"name":"ᚺ-Искр","rune":"Хагалаз-Искр","desc":"Ливень углей"},{"name":"ᚲ-Горн","rune":"Кеназ-Горн","desc":"Кузница гибели"},{"name":"ᛊ-Стекло","rune":"Соулу-Стекло","desc":"Оплавленная пустыня"},{"name":"ᛃ-Огонь","rune":"Йера-Огонь","desc":"Вечный цикл сгорания"},{"name":"ᚲ-Шепот","rune":"Кеназ-Шепот","desc":"Треск костей в огне"},{"name":"ᚦ-Край","rune":"Турисаз-Край","desc":"Пылающая бездна"},{"name":"ᚾ-Свеча","rune":"Наутиз-Свеча","desc":"Догорающий мир"},{"name":"ᛊ-Кровь","rune":"Соулу-Кровь","desc":"Багровое небо"},{"name":"ᚲᛟ-Ноль","rune":"Кеназ-Одал","desc":"Выжженная земля"},{"name":"ᛁ-Хлад","rune":"Иса-Хлад","desc":"Абсолютный лед"},{"name":"ᛁᚺ-Вар","rune":"Иса-Хагалаз","desc":"Ледяной шторм"},{"name":"ᛁᚾ-Стыл","rune":"Иса-Наутиз","desc":"Скованный морозом"},{"name":"ᛁ-Нифль","rune":"Иса-Нифль","desc":"Туманная стужа"},{"name":"ᛉ-Иней","rune":"Альгиз-Иней","desc":"Ледяные иглы"},{"name":"ᛁ-Склеп","rune":"Иса-Склеп","desc":"Замерзшая гробница"},{"name":"ᚺ-Мерз","rune":"Хагалаз-Мерз","desc":"Град вечной зимы"},{"name":"ᛁᛟ-Трон","rune":"Иса-Одал","desc":"Ледяная цитадель"},{"name":"ᛁ-Шард","rune":"Иса-Шард","desc":"Осколок мерзлоты"},{"name":"ᛁᛃ-Зима","rune":"Иса-Йера","desc":"Бесконечный февраль"},{"name":"ᚦ-Лед","rune":"Турисаз-Лед","desc":"Ледяной клык"},{"name":"ᛁ-Тень","rune":"Иса-Тень","desc":"Полярная ночь"},{"name":"ᛁ-Хруст","rune":"Иса-Хруст","desc":"Звенящая тишина"},{"name":"ᚾ-Озноб","rune":"Наутиз-Озноб","desc":"Вытягивающий тепло"},{"name":"ᛁ-Прах","rune":"Иса-Прах","desc":"Снежная пыль"},{"name":"ᛇ-Мороз","rune":"Эйваз-Мороз","desc":"Ствол из синего льда"},{"name":"ᛁ-Безмолвие","rune":"Иса-Безмолвие","desc":"Мертвый эфир"},{"name":"ᚺ-Вьюга","rune":"Хагалаз-Вьюга","desc":"Белый хаос"},{"name":"ᛁ-Гроб","rune":"Иса-Гроб","desc":"Прозрачный ледник"},{"name":"ᛉ-Север","rune":"Альгиз-Север","desc":"Полюс отчуждения"},{"name":"ᛁ-Сон","rune":"Иса-Сон","desc":"Вечная спячка"},{"name":"ᛁᚲ-Дым","rune":"Иса-Кеназ","desc":"Холодный пар"},{"name":"ᚦ-Шип","rune":"Турисаз-Шип","desc":"Ледяной шпиль"},{"name":"ᛁ-Кровь","rune":"Иса-Кровь","desc":"Замерзшие реки"},{"name":"ᚾ-Снег","rune":"Наутиз-Снег","desc":"Бремя сугробов"},{"name":"ᛁ-Зеркало","rune":"Иса-Зеркало","desc":"Ледяная гладь"},{"name":"ᛟ-Стужа","rune":"Одал-Стужа","desc":"Покинутый дом"},{"name":"ᛁ-Нокс","rune":"Иса-Нокс","desc":"Ледяная тьма"},{"name":"ᚺ-Осколок","rune":"Хагалаз-Осколок","desc":"Разбитый ледник"},{"name":"ᛁ-Омега","rune":"Иса-Омега","desc":"Конец тепла"},{"name":"ᛇ-Мор","rune":"Эйваз-Мор","desc":"Врата в мир мертвых"},{"name":"ᛈ-Некрос","rune":"Перт-Некрос","desc":"Жребий смерти"},{"name":"ᚾ-Скверна","rune":"Наутиз-Скверна","desc":"Проклятие плоти"},{"name":"ᚺ-Тьма","rune":"Хагалаз-Тьма","desc":"Разрушающий мрак"},{"name":"ᛗ-Прах","rune":"Манназ-Прах","desc":"Вымершее человечество"},{"name":"ᛇ-Хель","rune":"Эйваз-Хель","desc":"Корни преисподней"},{"name":"ᛈ-Тень","rune":"Перт-Тень","desc":"Тайна пустоты"},{"name":"ᚾ-Гниль","rune":"Наутиз-Гниль","desc":"Распад материи"},{"name":"ᚦ-Кость","rune":"Турисаз-Кость","desc":"Острые останки"},{"name":"ᛟ-Склеп","rune":"Одал-Склеп","desc":"Родовая могила"},{"name":"ᛇ-Призрак","rune":"Эйваз-Призрак","desc":"Связь с ушедшими"},{"name":"ᛈ-Бездна","rune":"Перт-Бездна","desc":"Чрево тьмы"},{"name":"ᚾ-Скорбь","rune":"Наутиз-Скорбь","desc":"Вечный траур"},{"name":"ᚺ-Чума","rune":"Хагалаз-Чума","desc":"Смертельный ветер"},{"name":"ᛗ-Тлен","rune":"Манназ-Тлен","desc":"Забвение рода"},{"name":"ᛇ-Нокс","rune":"Эйваз-Нокс","desc":"Ночь без рассвета"},{"name":"ᛈ-Омут","rune":"Перт-Омут","desc":"Черная глубина"},{"name":"ᚾ-Шепот","rune":"Наутиз-Шепот","desc":"Голоса из могил"},{"name":"ᚦ-Упырь","rune":"Турисаз-Упырь","desc":"Жажда крови"},{"name":"ᛟ-Руин","rune":"Одал-Руин","desc":"Заброшенный город"},{"name":"ᛇ-Саван","rune":"Эйваз-Саван","desc":"Покров смерти"},{"name":"ᛈ-Кошмар","rune":"Перт-Кошмар","desc":"Ожившие страхи"},{"name":"ᚾ-Ржа","rune":"Наутиз-Ржа","desc":"Разложение стали"},{"name":"ᚺ-Войд","rune":"Хагалаз-Войд","desc":"Взрыв пустоты"},{"name":"ᛗ-Дух","rune":"Манназ-Дух","desc":"Блуждающие души"},{"name":"ᛇ-Тис","rune":"Эйваз-Тис","desc":"Древо кладбищ"},{"name":"ᛈ-Забвение","rune":"Перт-Забвение","desc":"Стертое имя"},{"name":"ᚾ-Клетка","rune":"Наутиз-Клетка","desc":"Тюрьма душ"},{"name":"ᚦ-Жало","rune":"Турисаз-Жало","desc":"Яд некроза"},{"name":"ᛇ-Финал","rune":"Эйваз-Финал","desc":"Последний переход"},{"name":"ᚺ-Разлом","rune":"Хагалаз-Разлом","desc":"Трещина реальности"},{"name":"ᛈ-Тайна","rune":"Перт-Тайна","desc":"Непознанный мир"},{"name":"ᛖ-Сдвиг","rune":"Эваз-Сдвиг","desc":"Смещение орбиты"},{"name":"ᛞ-Мираж","rune":"Дагаз-Мираж","desc":"Ложный рассвет"},{"name":"ᚱ-Петля","rune":"Райдо-Петля","desc":"Замкнутый путь"},{"name":"ᚦ-Осколок","rune":"Турисаз-Осколок","desc":"Разорванная планета"},{"name":"ᛃ-Цикл","rune":"Йера-Цикл","desc":"Временная аномалия"},{"name":"ᚨ-Шепот","rune":"Ансуз-Шепот","desc":"Сигнал мертвых богов"},{"name":"ᚹ-Иллюзия","rune":"Вуньо-Иллюзия","desc":"Обман чувств"},{"name":"ᚷ-Дар","rune":"Гебо-Дар","desc":"Проклятый артефакт"},{"name":"ᚺ-Хаос","rune":"Хагалаз-Хаос","desc":"Нестабильная материя"},{"name":"ᛈ-Жребий","rune":"Перт-Жребий","desc":"Случайный портал"},{"name":"ᛖ-Двойник","rune":"Эваз-Двойник","desc":"Зеркальный мир"},{"name":"ᛞ-Порог","rune":"Дагаз-Порог","desc":"Граница измерений"},{"name":"ᚱ-Скиталец","rune":"Райдо-Скиталец","desc":"Блуждающая планета"},{"name":"ᚦ-Шрам","rune":"Турисаз-Шрам","desc":"Пробоина в пространстве"},{"name":"ᛃ-Стоп","rune":"Йера-Стоп","desc":"Застывшее время"},{"name":"ᚨ-Эхо","rune":"Ансуз-Эхо","desc":"Повторяющийся звук"},{"name":"ᚹ-Морок","rune":"Вуньо-Морок","desc":"Сладкое безумие"},{"name":"ᚷ-Узел","rune":"Гебо-Узел","desc":"Переплетение миров"},{"name":"ᚺ-Вихрь","rune":"Хагалаз-Вихрь","desc":"Гравитационная воронка"},{"name":"ᛈ-Куб","rune":"Перт-Куб","desc":"Искусственная геометрия"},{"name":"ᛖ-Пульс","rune":"Эваз-Пульс","desc":"Мерцающая планета"},{"name":"ᛞ-Тень","rune":"Дагаз-Тень","desc":"Вечные сумерки"},{"name":"ᚱ-Лабиринт","rune":"Райдо-Лабиринт","desc":"Дорога в никуда"},{"name":"ᚦ-Клин","rune":"Турисаз-Клин","desc":"Расколотое ядро"},{"name":"ᛃ-Песок","rune":"Йера-Песок","desc":"Песочные часы"},{"name":"ᚨ-Код","rune":"Ансуз-Код","desc":"Зашифрованный мир"},{"name":"ᛉ-Купол","rune":"Альгиз-Купол","desc":"Сломанный барьер"},{"name":"ᛈ-Омега","rune":"Перт-Омега","desc":"Неизвестный исход"},{"name":"ᛒ-Гниль","rune":"Беркана-Гниль","desc":"Увядшее древо"},{"name":"ᛚ-Омут","rune":"Лагуз-Омут","desc":"Мертвый океан"},{"name":"ᛜ-Семя","rune":"Ингуз-Семя","desc":"Росток мутации"},{"name":"ᚢ-Зверь","rune":"Уруз-Зверь","desc":"Дикая, неукротимая сила"},{"name":"ᛒ-Спора","rune":"Беркана-Спора","desc":"Грибной лес"},{"name":"ᛚ-Топь","rune":"Лагуз-Топь","desc":"Бездонное болото"},{"name":"ᛜ-Кокон","rune":"Ингуз-Кокон","desc":"Мир в паутине"},{"name":"ᚢ-Хитин","rune":"Уруз-Хитин","desc":"Панцирные твари"},{"name":"ᛒ-Плющ","rune":"Беркана-Плющ","desc":"Удушающие корни"},{"name":"ᛚ-Потоп","rune":"Лагуз-Потоп","desc":"Затопленные руины"},{"name":"ᛜ-Рой","rune":"Ингуз-Рой","desc":"Улей мутантов"},{"name":"ᚢ-Яд","rune":"Уруз-Яд","desc":"Токсичная атмосфера"},{"name":"ᛒ-Дебри","rune":"Беркана-Дебри","desc":"Хищные джунгли"},{"name":"ᛚ-Тина","rune":"Лагуз-Тина","desc":"Стоячая вода"},{"name":"ᛜ-Плоть","rune":"Ингуз-Плоть","desc":"Живая биомасса"},{"name":"ᚢ-Клык","rune":"Уруз-Клык","desc":"Мир хищников"},{"name":"ᛒ-Мох","rune":"Беркана-Мох","desc":"Зеленый саван"},{"name":"ᛚ-Соль","rune":"Лагуз-Соль","desc":"Высохшее море"},{"name":"ᛜ-Мутант","rune":"Ингуз-Мутант","desc":"Искаженная жизнь"},{"name":"ᚢ-Шторм","rune":"Уруз-Шторм","desc":"Ярость природы"},{"name":"ᛒ-Нектар","rune":"Беркана-Нектар","desc":"Ядовитые цветы"},{"name":"ᛚ-Бездна","rune":"Лагуз-Бездна","desc":"Глубокий мрак вод"},{"name":"ᛜ-Симбиоз","rune":"Ингуз-Симбиоз","desc":"Слияние организмов"},{"name":"ᚢ-Хвощ","rune":"Уруз-Хвощ","desc":"Доисторический ад"},{"name":"ᛒ-Корень","rune":"Беркана-Корень","desc":"Подземные джунгли"},{"name":"ᛚ-Кровь","rune":"Лагуз-Кровь","desc":"Багровые реки"},{"name":"ᛜ-Личинка","rune":"Ингуз-Личинка","desc":"Паразитический мир"},{"name":"ᚢ-Пасть","rune":"Уруз-Пасть","desc":"Пожирающая планета"},{"name":"ᛒ-Тень","rune":"Беркана-Тень","desc":"Черный лес"},{"name":"ᛚ-Войд","rune":"Лагуз-Войд","desc":"Испарившийся океан"},{"name":"ᛏ-Сталь","rune":"Тейваз-Сталь","desc":"Сломанный меч"},{"name":"ᚠ-Ржа","rune":"Феху-Ржа","desc":"Утраченное золото"},{"name":"ᛉ-Бункер","rune":"Альгиз-Бункер","desc":"Последнее убежище"},{"name":"ᛏ-Голем","rune":"Тейваз-Голем","desc":"Мертвая машина"},{"name":"ᚠ-Шлак","rune":"Феху-Шлак","desc":"Свалка ресурсов"},{"name":"ᛉ-Щит","rune":"Альгиз-Щит","desc":"Пробитая защита"},{"name":"ᛏ-Шестерня","rune":"Тейваз-Шестерня","desc":"Остановившийся механизм"},{"name":"ᚠ-Прах","rune":"Феху-Прах","desc":"Руины империи"},{"name":"ᛉ-Карантин","rune":"Альгиз-Карантин","desc":"Запечатанная зона"},{"name":"ᛏ-Башня","rune":"Тейваз-Башня","desc":"Монолит древних"},{"name":"ᚠ-Эфир","rune":"Феху-Эфир","desc":"Утечка маны"},{"name":"ᛉ-Маяк","rune":"Альгиз-Маяк","desc":"Сигнал в пустоте"},{"name":"ᛏ-Копье","rune":"Тейваз-Копье","desc":"Орбитальное оружие"},{"name":"ᚠ-Слиток","rune":"Феху-Слиток","desc":"Металлическое ядро"},{"name":"ᛉ-Стена","rune":"Альгиз-Стена","desc":"Граница сектора"},{"name":"ᛏ-Синтез","rune":"Тейваз-Синтез","desc":"Сплав плоти и железа"},{"name":"ᚠ-Ток","rune":"Феху-Ток","desc":"Энергетический шторм"},{"name":"ᛉ-Сфера","rune":"Альгиз-Сфера","desc":"Искусственная оболочка"},{"name":"ᛏ-Тик","rune":"Тейваз-Тик","desc":"Отсчет до конца"},{"name":"ᚠ-Код","rune":"Феху-Код","desc":"Забытый шифр"},{"name":"ᛉ-Ковчег","rune":"Альгиз-Ковчег","desc":"Корабль-призрак"},{"name":"ᛏ-Молот","rune":"Тейваз-Молот","desc":"Разбитая наковальня"},{"name":"ᚠ-Кристалл","rune":"Феху-Кристалл","desc":"Истощенный источник"},{"name":"ᛉ-Замок","rune":"Альгиз-Замок","desc":"Закрытые врата"},{"name":"ᛏ-Вектор","rune":"Тейваз-Вектор","desc":"Курс на гибель"},{"name":"ᚠ-Сервер","rune":"Феху-Сервер","desc":"Хранилище памяти"},{"name":"ᛉ-Клетка","rune":"Альгиз-Клетка","desc":"Силовое поле"},{"name":"ᛏ-Остов","rune":"Тейваз-Остов","desc":"Скелет титана"},{"name":"ᚠ-Нуль","rune":"Феху-Нуль","desc":"Обнуление"},{"name":"ᛏᛉ-Омега","rune":"Тейваз-Альгиз","desc":"Последний рубеж"}];
+const ENDL_SECTORS = [
+ {name:'Пепел, Огонь и Выжженные руины',icon:'🔥',color:0xff713b},
+ {name:'Хлад, Иней и Ледяное безмолвие',icon:'❄️',color:0x79dfff},
+ {name:'Тьма, Смерть и Некро-шифры',icon:'☠️',color:0xa982ff},
+ {name:'Рунические Аномалии и Разломы',icon:'🌀',color:0x54e6ff},
+ {name:'Искаженная Природа и Токсичные биомы',icon:'🌿',color:0x78ed8c},
+ {name:'Механо-магия, Цифры и Забытые механизмы',icon:'⚙️',color:0xe4baff}
+];
+let endlActiveSector=0, endlActiveWorld=-1, endlWorldScene=null;
+function initWorldArchive(){
+ const tabs=document.getElementById('sectorTabs'); if(!tabs)return;
+ ENDL_SECTORS.forEach((s,i)=>{const b=document.createElement('button');b.className='sector-tab';b.innerHTML=`${s.icon} СЕКТОР ${['I','II','III','IV','V','VI'][i]}<br><small>${i*30+1}–${i*30+30}</small>`;b.onclick=()=>showWorldSector(i);tabs.appendChild(b);});
+ showWorldSector(0); initWorld3D();
+}
+function showWorldSector(i){endlActiveSector=i;endlActiveWorld=-1;document.querySelectorAll('.sector-tab').forEach((b,n)=>b.classList.toggle('active',n===i));
+ const start=i*30, list=document.getElementById('worldList');list.innerHTML='';
+ for(let n=start;n<start+30;n++){const w=ENDL_WORLDS[n],b=document.createElement('button');b.className='world-chip';b.textContent=(n+1)+'. '+w.name;b.title=w.rune+' — '+w.desc;b.onclick=()=>selectEndlWorld(n);list.appendChild(b);}
+ document.getElementById('worldStageCount').textContent=`СЕКТОР ${['I','II','III','IV','V','VI'][i]} · 30 ОБЪЕКТОВ`;
+ document.getElementById('worldDetail').innerHTML=`<strong>${ENDL_SECTORS[i].icon} ${ENDL_SECTORS[i].name}</strong><p>Миры ${start+1}–${start+30}. Выбери одну из 30 сфер в 3D-сцене или в списке.</p>`;
+ if(endlWorldScene)endlWorldScene.setSector(i);
+}
+function selectEndlWorld(index){endlActiveWorld=index;const w=ENDL_WORLDS[index];document.getElementById('worldDetail').innerHTML=`<strong>${String(index+1).padStart(3,'0')} · ${w.name}</strong><p>Руна: ${w.rune} · ${w.desc}</p>`;
+ document.querySelectorAll('.world-chip').forEach((b,n)=>b.classList.toggle('active',n===index%30));if(endlWorldScene)endlWorldScene.select(index%30);
+}
+window.addEventListener('DOMContentLoaded',initWorldArchive);
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+function buildWorld3D(){const canvas=document.getElementById('world3d');if(!canvas)return null;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,1,.1,120);camera.position.set(0,0,13);
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ scene.add(new THREE.AmbientLight(0xffffff,1.35));const key=new THREE.PointLight(0xffffff,45,40);key.position.set(2,3,7);scene.add(key);
+ const root=new THREE.Group();scene.add(root);const starsN=1200,starPos=new Float32Array(starsN*3);for(let i=0;i<starsN;i++){starPos[i*3]=(Math.random()-.5)*34;starPos[i*3+1]=(Math.random()-.5)*20;starPos[i*3+2]=(Math.random()-.5)*22;}
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(starPos,3));const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xc9d8ff,size:.055,transparent:true,opacity:.8}));scene.add(stars);
+ const nebula=new THREE.Mesh(new THREE.SphereGeometry(3.1,32,32),new THREE.MeshBasicMaterial({color:0x5b36a8,wireframe:true,transparent:true,opacity:.055}));root.add(nebula);
+ const objects=[];const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let sector=0,selected=-1;
+ function makeSector(){while(root.children.length>0){const o=root.children[0];root.remove(o);if(o.geometry)o.geometry.dispose();}objects.length=0;const color=ENDL_SECTORS[sector].color;
+  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,2),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.5,metalness:.65,roughness:.22,wireframe:true}));root.add(core);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.018,8,140),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.55}));ring.rotation.x=.85;root.add(ring);
+  const orbitRadii=[2.0,2.65,3.3,3.95,4.6,5.25];
+  orbitRadii.forEach((r,j)=>{const track=new THREE.Mesh(new THREE.TorusGeometry(r,.008,5,160),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.17}));track.scale.y=.62;track.rotation.x=.08+(j%2)*.12;root.add(track);});
+  for(let i=0;i<30;i++){const orbitIndex=Math.floor(i/5),a=(i%5)/5*Math.PI*2+(orbitIndex%2)*.28,r=orbitRadii[orbitIndex],x=Math.cos(a)*r,y=Math.sin(a)*r*.62,z=(orbitIndex-2.5)*.17;
+   const orbitGroup=new THREE.Group();root.add(orbitGroup);
+   const g=new THREE.Group();g.position.set(x,y,z);orbitGroup.add(g);const size=.18+(i%5)*.035;
+   const material=new THREE.MeshStandardMaterial({color:new THREE.Color(color).offsetHSL((i%7)*.018,0,.04),emissive:color,emissiveIntensity:.42,metalness:.55,roughness:.28});
+   const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(size,2),material);g.add(planet);
+   const halo=new THREE.Mesh(new THREE.TorusGeometry(size*1.65,.012,6,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.75}));halo.rotation.set(.7+i*.1,.4,0);g.add(halo);
+   const moon=new THREE.Mesh(new THREE.SphereGeometry(size*.23,10,10),new THREE.MeshBasicMaterial({color:0xffffff}));moon.position.set(size*2.1,size*.7,0);g.add(moon);
+   const hit=new THREE.Mesh(new THREE.SphereGeometry(.48,10,10),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));g.add(hit);hit.userData.worldIndex=sector*30+i;objects.push({g,orbitGroup,planet,halo,hit,moon,orbitIndex,phase:a});
+  }
+ }
+ function resize(){const w=canvas.clientWidth||canvas.parentElement.clientWidth,h=canvas.clientHeight||canvas.parentElement.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-((e.clientY-r.top)/r.height*2-1);});
+ canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-((e.clientY-r.top)/r.height*2-1);ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(objects.map(o=>o.hit));if(hits.length)selectEndlWorld(hits[0].object.userData.worldIndex);});
+ makeSector();resize();window.addEventListener('resize',resize);
+ const start=performance.now();function animate(now){const t=(now-start)/1000;root.rotation.y=Math.sin(t*.15)*.08;root.rotation.x=Math.sin(t*.11)*.035;stars.rotation.y=t*.004;objects.forEach((o,i)=>{o.orbitGroup.rotation.z=t*(.035+o.orbitIndex*.009)*(o.orbitIndex%2?-1:1);o.g.rotation.y=t*.18+i*.12;o.halo.rotation.z=t*.3+i;o.planet.scale.setScalar(1+Math.sin(t*1.6+i)*.07);});renderer.render(scene,camera);requestAnimationFrame(animate);}requestAnimationFrame(animate);
+ return {setSector(i){sector=i;makeSector();},select(i){selected=i;objects.forEach((o,n)=>{o.planet.material.emissiveIntensity=n===i?2.5:.42;o.g.scale.setScalar(n===i?1.45:1);});}};
+}
+window.addEventListener('DOMContentLoaded',()=>{endlWorldScene=buildWorld3D();});
+</script>
+
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const RELICS=[
+ {name:'Кристалл Первого Эха',kind:'crystal',color:0x9b6cff,desc:'Древний фокус, хранящий отголосок первого открытия портала.'},
+ {name:'Ключ Междумирья',kind:'key',color:0x64dcff,desc:'Рунический ключ, созданный для запертых проходов между измерениями.'},
+ {name:'Око Бездны',kind:'eye',color:0xb38aff,desc:'Наблюдатель, который светится рядом с нестабильными разломами.'},
+ {name:'Корона Пепельного Короля',kind:'crown',color:0xff9b58,desc:'Знак власти над царством, поглощённым древним пламенем.'},
+ {name:'Сфера Нулевого Времени',kind:'orb',color:0x5de6d0,desc:'Сфера удерживает мгновение, не позволяя ему исчезнуть.'},
+ {name:'Маска Забытого',kind:'mask',color:0xc2a5ff,desc:'Лик неизвестного существа, чьё имя стёрто из хроник.'},
+ {name:'Компас Разломов',kind:'compass',color:0xffd36b,desc:'Стрелка указывает не на север, а на ближайший разрыв реальности.'},
+ {name:'Печать Глубин',kind:'seal',color:0x6daaff,desc:'Знак, которым древние закрывали двери в нижние слои мира.'}
+];
+let relicScene=null,relicObjects=[],relicSelected=0;
+function makeRelic(kind,color){const group=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.65,metalness:.72,roughness:.2}),dark=new THREE.MeshStandardMaterial({color:0x17122b,metalness:.85,roughness:.28}),glow=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.75});
+ const add=(geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);group.add(o);return o;};
+ if(kind==='crystal'){const c=add(new THREE.OctahedronGeometry(1.05,1),mat);c.scale.set(.72,1.35,.72);add(new THREE.OctahedronGeometry(.48,0),glow,0,0,0);}
+ if(kind==='key'){add(new THREE.TorusGeometry(.36,.09,10,36),mat,-.38,.48);add(new THREE.CylinderGeometry(.075,.075,1.45,12),mat,.35,-.18);add(new THREE.BoxGeometry(.52,.12,.16),mat,.55,-.72);add(new THREE.BoxGeometry(.3,.12,.16),mat,.48,-.48);}
+ if(kind==='eye'){add(new THREE.SphereGeometry(.76,32,24),dark);const eye=add(new THREE.SphereGeometry(.55,32,24),glow);eye.scale.set(1,.55,.65);add(new THREE.SphereGeometry(.24,24,16),mat,0,0,.42);add(new THREE.TorusGeometry(.92,.045,8,80),mat);}
+ if(kind==='crown'){for(let i=0;i<7;i++){const a=i/7*Math.PI*2;add(new THREE.ConeGeometry(.16,.72,5),mat,Math.cos(a)*.72,.35,Math.sin(a)*.72);}add(new THREE.TorusGeometry(.67,.12,10,48),dark,0,-.02);}
+ if(kind==='orb'){add(new THREE.SphereGeometry(.72,40,32),mat);for(let i=0;i<3;i++){const r=add(new THREE.TorusGeometry(1.02+i*.16,.025,6,100),glow);r.rotation.set(i*.8,i*.55,i*.35);}}
+ if(kind==='mask'){add(new THREE.IcosahedronGeometry(.82,1),mat);add(new THREE.SphereGeometry(.12,16,12),dark,-.3,.12,.62);add(new THREE.SphereGeometry(.12,16,12),dark,.3,.12,.62);add(new THREE.ConeGeometry(.16,.42,5),dark,0,-.28,.65);}
+ if(kind==='compass'){add(new THREE.CylinderGeometry(.78,.78,.16,48),dark);add(new THREE.TorusGeometry(.78,.055,10,64),mat);const needle=add(new THREE.ConeGeometry(.17,.95,4),glow,0,.43,.12);needle.rotation.z=Math.PI;add(new THREE.ConeGeometry(.17,.95,4),mat,0,-.43,.12);}
+ if(kind==='seal'){add(new THREE.CylinderGeometry(.8,.8,.16,8),dark);add(new THREE.TorusGeometry(.58,.055,8,64),mat);const rune=add(new THREE.OctahedronGeometry(.42,0),glow,0,0,.2);rune.rotation.z=Math.PI/4;}
+ const halo= new THREE.Mesh(new THREE.TorusGeometry(1.35,.012,6,100),glow);halo.rotation.x=1.1;group.add(halo);return group;}
+function initRelicVault(){const canvas=document.getElementById('artifact3d'),list=document.getElementById('artifactList');if(!canvas||!list)return;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,80);camera.position.set(0,0,5.4);const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));scene.add(new THREE.AmbientLight(0xffffff,1.35));const light=new THREE.PointLight(0xc9a7ff,38,20);light.position.set(2,3,4);scene.add(light);const root=new THREE.Group();scene.add(root);
+ const dustGeo=new THREE.BufferGeometry(),pts=[];for(let i=0;i<350;i++)pts.push((Math.random()-.5)*12,(Math.random()-.5)*7,(Math.random()-.5)*5);dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xc9b5ff,size:.025,transparent:true,opacity:.7})));
+ RELICS.forEach((r,i)=>{const b=document.createElement('button');b.className='artifact-chip'+(i===0?' active':'');b.textContent=r.name;b.onclick=()=>selectRelic(i);list.appendChild(b);});
+ function resize(){const w=canvas.clientWidth||canvas.parentElement.clientWidth,h=canvas.clientHeight||canvas.parentElement.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}window.addEventListener('resize',resize);resize();
+ function selectRelic(i){relicSelected=i;root.clear();relicObjects=[];const obj=makeRelic(RELICS[i].kind,RELICS[i].color);root.add(obj);relicObjects.push(obj);document.querySelectorAll('.artifact-chip').forEach((b,n)=>b.classList.toggle('active',n===i));const r=RELICS[i];document.getElementById('artifactDetail').innerHTML=`<strong>✧ ${r.name}</strong><p>${r.desc}</p>`;}
+ selectRelic(0);const clock=new THREE.Clock();function animate(){const t=clock.getElapsedTime();root.rotation.y=Math.sin(t*.38)*.28;root.rotation.x=Math.sin(t*.24)*.12;root.position.y=Math.sin(t*.8)*.08;relicObjects.forEach(o=>{o.rotation.y+=.004;o.rotation.z=Math.sin(t*.55)*.08;});renderer.render(scene,camera);requestAnimationFrame(animate);}animate();
+}
+window.addEventListener('DOMContentLoaded',initRelicVault);
+</script>
+
+</body>
+</html>

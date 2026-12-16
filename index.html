@@ -589,6 +589,17 @@ header, main, .creator-footer { position:relative; z-index:1; }
 #stars{position:fixed;inset:0;pointer-events:none}
 @media(max-width:600px){.artifact-vault{padding:12px}.artifact-stage{height:260px}.artifact-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+
+/* ENDL / заметки и отзывы */
+.user-notes{margin:28px 0;padding:22px;border:1px solid rgba(173,139,255,.32);border-radius:18px;background:linear-gradient(145deg,rgba(21,16,43,.94),rgba(8,10,27,.96));box-shadow:0 0 28px rgba(80,50,150,.13)}
+.user-notes-intro{color:var(--muted);line-height:1.6;margin-top:-5px}
+.user-note{position:relative;margin-top:16px;padding:22px 22px 20px 25px;border:1px solid rgba(89,202,255,.3);border-left:3px solid var(--blue);border-radius:14px;background:rgba(10,8,27,.72)}
+.user-note:before{content:"“";position:absolute;right:15px;top:0;color:rgba(155,108,255,.22);font: bold 68px Georgia,serif}
+.user-note p{position:relative;color:#e4def5;line-height:1.85;margin:0 0 16px}
+.user-note-author{position:relative;color:var(--blue);font-weight:bold;letter-spacing:1px}
+.user-note-tag{display:inline-block;margin-left:8px;padding:4px 8px;border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:10px;font-weight:normal;letter-spacing:1px}
+
 </style>
 </head>
 
@@ -764,6 +775,20 @@ header, main, .creator-footer { position:relative; z-index:1; }
         Открыть атлас
       </button>
     </div>
+  </div>
+</section>
+
+
+<section id="notes">
+  <h2>✦ Заметки других путников</h2>
+  <p class="subtitle">Впечатления и истории тех, кто познакомился с миром ENDL.</p>
+  <div class="user-notes">
+    <h3 style="color:var(--blue);margin:0 0 8px">Голоса вселенной</h3>
+    <p class="user-notes-intro">Личные впечатления о Торе и приключениях в ENDL.</p>
+    <article class="user-note">
+      <p>Привет, я Дайко, и мне довелось познакомиться с Торой. Знаете, это довольно интересная личность. Она волчица, и несмотря на свои необычные способности, иногда ведёт себя как самая обычная девчонка. Правда, я бы не советовала её недооценивать! Тора умеет управлять временем и открывать порталы между галактиками. С ней никогда не знаешь, чего ожидать: сегодня она может спокойно разговаривать с тобой, а завтра случайно или специально устроить целое межгалактическое приключение. Думаю, знакомство с ней точно не забудется.</p>
+      <div class="user-note-author">✧ Дайко <span class="user-note-tag">ЗАМЕТКА</span></div>
+    </article>
   </div>
 </section>
 
@@ -1012,12 +1037,6 @@ const galaxyNames = [
   "Упакоения"
 ];
 
-const planetNames = [
-  "Альфа", "Бета", "Гамма", "Дельта",
-  "Эпсилон", "Зета", "Эта", "Тета",
-  "Йота", "Каппа", "Лямбда", "Омега"
-];
-
 let selectedGalaxy = null;
 let selectedPlanet = null;
 let currentCities = [];
@@ -1086,8 +1105,7 @@ function createPlanets() {
 
     button.innerHTML = `
       <span class="orb">🪐</span>
-      <strong>${planetNames[i]}</strong>
-      <div><small>Планета ${i + 1}</small></div>
+      <strong>Планета ${i + 1}</strong>
       <small>150 городов</small>
     `;
 
@@ -1129,7 +1147,7 @@ function createCities(galaxyIndex, planetIndex) {
 function selectPlanet(index) {
   selectedPlanet = index;
   const focus = document.getElementById("atlasFocus");
-  if (focus) focus.textContent = "TARGET: " + planetNames[index].toUpperCase() + " · " + galaxyNames[selectedGalaxy].toUpperCase();
+  if (focus) focus.textContent = "TARGET: ПЛАНЕТА " + String(index + 1).padStart(2, "0") + " · " + galaxyNames[selectedGalaxy].toUpperCase();
 
   document.querySelectorAll(".planet").forEach((element, i) => {
     element.classList.toggle("selected", i === index);
@@ -1138,7 +1156,7 @@ function selectPlanet(index) {
   document.getElementById("cityArchive").classList.add("active");
 
   document.getElementById("planetTitle").textContent =
-    galaxyNames[selectedGalaxy] + " / " + planetNames[index];
+    galaxyNames[selectedGalaxy] + " / Планета " + (index + 1);
 
   document.getElementById("citySearch").value = "";
 
